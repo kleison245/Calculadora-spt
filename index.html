@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeTrader | Calculadora de Trading Esportivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: radial-gradient(ellipse at 20% 30%, #0a0e1a, #06080f);
+            min-height: 100vh;
+            padding: 32px 20px;
+            position: relative;
+        }
+
+        /* Efeito de grid decorativo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 540px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header premium */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .badge-pro {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 6px 16px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+        }
+
+        .badge-pro span {
+            color: #10b981;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-icon {
+            font-size: 14px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .sub {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 6px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 14px;
+            transition: all 0.25s ease;
+            color: #94a3b8;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+        }
+
+        .tab-btn:hover {
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(18, 24, 38, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.5);
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .card.active {
+            display: block;
+            animation: fadeScale 0.35s ease-out;
+        }
+
+        @keyframes fadeScale {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .card h2 .emoji {
+            font-size: 24px;
+        }
+
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        label i {
+            font-style: normal;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0f172a;
+            border: 1.5px solid #1e293b;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #f1f5f9;
+            font-family: 'Inter', monospace;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        select:hover, input:hover {
+            border-color: #334155;
+        }
+
+        select:focus, input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        option {
+            background: #0f172a;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 10px;
+            letter-spacing: 0.4px;
+        }
+
+        .badge-back {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .badge-lay {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+        }
+
+        /* Botão principal */
+        .calc-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            margin-top: 12px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s ease;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calc-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .calc-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.35);
+        }
+
+        .calc-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Resultados */
+        .result {
+            margin-top: 24px;
+            background: linear-gradient(135deg, #0f172a, #0a0f1a);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            display: none;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.2px;
+        }
+
+        .result p {
+            margin: 10px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .result strong {
+            color: #facc15;
+            font-weight: 700;
+        }
+
+        .result hr {
+            border: none;
+            border-top: 1px solid #1e293b;
+            margin: 14px 0;
+        }
+
+        .info-text {
+            background: rgba(16, 185, 129, 0.08);
+            border-left: 3px solid #10b981;
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 10px;
+            color: #475569;
+            letter-spacing: 0.3px;
+        }
+
+        /* Remove spinners from number inputs */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="badge-pro">
+            <span class="logo-icon">⚡</span>
+            <span>PROFESSIONAL TRADING TOOL</span>
+        </div>
+        <h1>EdgeTrader</h1>
+        <div class="sub">Gestão inteligente de hedge e liquidez</div>
+    </div>
+
+    <div class="tabs-container">
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('zero')">🎯 Zero a Zero</button>
+            <button class="tab-btn" onclick="switchTab('cashout')">💸 Cash Out</button>
+            <button class="tab-btn" onclick="switchTab('freebet')">🎲 Freebet</button>
+        </div>
+    </div>
+
+    <!-- ZERO A ZERO -->
+    <div id="zero" class="card active">
+        <h2><span class="emoji">⚖️</span> Saída no Zero a Zero</h2>
+        <div class="input-group">
+            <label><i>📌</i> Tipo de operação</label>
+            <select id="zero-tipo" onchange="atualizarLabelsZero()">
+                <option value="back">BACK (A favor do evento)</option>
+                <option value="lay">LAY (Contra o evento)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label id="label-zero-entrada"><i>📊</i> Odd de entrada</label>
+            <input type="number" id="zero-entrada" step="0.01" placeholder="Ex: 2.00">
+        </div>
+        <button class="calc-btn" onclick="calcularZero()">Calcular saída zerada</button>
+        <div id="result-zero" class="result"></div>
+    </div>
+
+    <!-- CASH OUT -->
+    <div id="cashout" class="card">
+        <h2><span class="emoji">💰</span> Calculadora de Cash Out</h2>
+        <div class="input-group">
+            <label><i>📌</i> Tipo de operação</label>
+            <select id="cash-tipo" onchange="atualizarLabelsCash()">
+                <option value="back">BACK (A favor do evento)</option>
+                <option value="lay">LAY (Contra o evento)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label id="label-cash-stake"><i>💰</i> Valor investido</label>
+            <input type="number" id="cash-stake" step="0.01" placeholder="Ex: 100">
+        </div>
+        <div class="input-group">
+            <label id="label-cash-entrada"><i>📊</i> Odd de entrada</label>
+            <input type="number" id="cash-odd-entrada" step="0.01" placeholder="Ex: 3.00">
+        </div>
+        <div class="input-group">
+            <label id="label-cash-saida"><i>🔄</i> Odd atual</label>
+            <input type="number" id="cash-odd-atual" step="0.01" placeholder="Ex: 1.50">
+        </div>
+        <button class="calc-btn" onclick="calcularCashOut()">Calcular fechamento</button>
+        <div id="result-cashout" class="result"></div>
+    </div>
+
+    <!-- FREEBET -->
+    <div id="freebet" class="card">
+        <h2><span class="emoji">🎲</span> Calculadora de Freebet</h2>
+        <div class="input-group">
+            <label><i>📌</i> Tipo de operação</label>
+            <select id="free-tipo" onchange="atualizarLabelsFree()">
+                <option value="back">BACK ➜ Saída em LAY</option>
+                <option value="lay">LAY ➜ Saída em BACK</option>
+            </select>
+        </div>
+        <p class="info-text" id="info-freebet">✨ Excelente quando a odd se movimenta a seu favor, travando lucro.</p>
+        
+        <div class="input-group">
+            <label id="label-free-stake"><i>💰</i> Stake / Responsabilidade</label>
+            <input type="number" id="free-stake" step="0.01" placeholder="Ex: 100">
+        </div>
+        <div class="input-group">
+            <label id="label-free-entrada"><i>📊</i> Odd de entrada</label>
+            <input type="number" id="free-odd-entrada" step="0.01" placeholder="Ex: 4.00">
+        </div>
+        <div class="input-group">
+            <label id="label-free-atual"><i>🔄</i> Odd para fechar</label>
+            <input type="number" id="free-odd-atual" step="0.01" placeholder="Ex: 2.00">
+        </div>
+        <button class="calc-btn" onclick="calcularFreebet()">Calcular freebet</button>
+        <div id="result-freebet" class="result"></div>
+    </div>
+
+    <div class="footer">
+        Hedging profissional · Gestão de risco · Trading esportivo
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function atualizarLabelsZero() {
+        const tipo = document.getElementById('zero-tipo').value;
+        const label = document.getElementById('label-zero-entrada');
+        if (tipo === 'back') {
+            label.innerHTML = '<i>📊</i> Odd de entrada (BACK)';
+        } else {
+            label.innerHTML = '<i>📊</i> Odd de entrada (LAY)';
+        }
+    }
+
+    function atualizarLabelsCash() {
+        const tipo = document.getElementById('cash-tipo').value;
+        if(tipo === 'back') {
+            document.getElementById('label-cash-stake').innerHTML = '<i>💰</i> Valor investido (Stake)';
+            document.getElementById('label-cash-entrada').innerHTML = '<i>📊</i> Odd de entrada (BACK)';
+            document.getElementById('label-cash-saida').innerHTML = '<i>🔄</i> Odd atual de saída (LAY)';
+        } else {
+            document.getElementById('label-cash-stake').innerHTML = '<i>⚠️</i> Responsabilidade (Risco real em R$)';
+            document.getElementById('label-cash-entrada').innerHTML = '<i>📊</i> Odd de entrada (LAY)';
+            document.getElementById('label-cash-saida').innerHTML = '<i>🔄</i> Odd atual de saída (BACK)';
+        }
+    }
+
+    function atualizarLabelsFree() {
+        const tipo = document.getElementById('free-tipo').value;
+        if(tipo === 'back') {
+            document.getElementById('info-freebet').innerHTML = '✨ Excelente quando você apoia um evento e a odd desce. O lucro fica isolado no cenário de GREEN.';
+            document.getElementById('label-free-stake').innerHTML = '<i>💰</i> Valor investido no BACK (Stake)';
+            document.getElementById('label-free-entrada').innerHTML = '<i>📊</i> Odd de entrada (BACK)';
+            document.getElementById('label-free-atual').innerHTML = '<i>🔄</i> Odd atual para fechar (LAY)';
+        } else {
+            document.getElementById('info-freebet').innerHTML = '✨ Excelente quando você vai contra um evento (LAY) e a odd sobe. Risco zerado no evento e lucro se ele NÃO vencer.';
+            document.getElementById('label-free-stake').innerHTML = '<i>⚠️</i> Responsabilidade do LAY (Risco em R$)';
+            document.getElementById('label-free-entrada').innerHTML = '<i>📊</i> Odd de entrada (LAY)';
+            document.getElementById('label-free-atual').innerHTML = '<i>🔄</i> Odd atual para fechar (BACK)';
+        }
+    }
+
+    function calcularZero() {
+        const tipo = document.getElementById('zero-tipo').value;
+        const entrada = parseFloat(document.getElementById('zero-entrada').value);
+        const resDiv = document.getElementById('result-zero');
+
+        if (!entrada || isNaN(entrada)) return alert("❌ Insira a odd de entrada.");
+
+        resDiv.style.display = 'block';
+        if (tipo === 'back') {
+            resDiv.innerHTML = `<h3>📐 Instruções de saída</h3>
+                <p>Entrada: <span class="badge badge-back">BACK</span> ${entrada.toFixed(2)}</p>
+                <p>Para fechar em <strong style="color:#facc15">zero a zero</strong>, execute um <span class="badge badge-lay">LAY</span> na mesma odd: <strong style="font-size:16px;">${entrada.toFixed(2)}</strong> com o mesmo valor da stake original.</p>
+                <hr>
+                <p>🔒 Resultado: Lucro zero em qualquer cenário.</p>`;
+        } else {
+            resDiv.innerHTML = `<h3>📐 Instruções de saída</h3>
+                <p>Entrada: <span class="badge badge-lay">LAY</span> ${entrada.toFixed(2)}</p>
+                <p>Para fechar em <strong style="color:#facc15">zero a zero</strong>, execute um <span class="badge badge-back">BACK</span> na mesma odd: <strong style="font-size:16px;">${entrada.toFixed(2)}</strong> com o mesmo valor do risco correspondente.</p>
+                <hr>
+                <p>🔒 Resultado: Lucro zero em qualquer cenário.</p>`;
+        }
+    }
+
+    function calcularCashOut() {
+        const tipo = document.getElementById('cash-tipo').value;
+        const valorDigitado = parseFloat(document.getElementById('cash-stake').value);
+        const oddEntrada = parseFloat(document.getElementById('cash-odd-entrada').value);
+        const oddAtual = parseFloat(document.getElementById('cash-odd-atual').value);
+        const resDiv = document.getElementById('result-cashout');
+
+        if (!valorDigitado || !oddEntrada || !oddAtual || isNaN(valorDigitado) || isNaN(oddEntrada) || isNaN(oddAtual)) {
+            return alert("❌ Preencha todos os campos corretamente.");
+        }
+
+        let contraStake = 0;
+        let lucroFixo = 0;
+        let acaoSaida = "";
+
+        if (tipo === 'back') {
+            contraStake = (valorDigitado * oddEntrada) / oddAtual;
+            lucroFixo = contraStake - valorDigitado;
+            acaoSaida = `<span class="badge badge-lay">LAY</span>`;
+        } else {
+            const stakeVirtualLay = valorDigitado / (oddEntrada - 1);
+            contraStake = (stakeVirtualLay * oddEntrada) / oddAtual;
+            lucroFixo = stakeVirtualLay - contraStake;
+            acaoSaida = `<span class="badge badge-back">BACK</span>`;
+        }
+
+        resDiv.style.display = 'block';
+        resDiv.innerHTML = `<h3>📊 Resultado do Cash Out</h3>
+            <p>Contra-operação em ${acaoSaida}: <strong>R$ ${contraStake.toFixed(2)}</strong> na odd ${oddAtual.toFixed(2)}.</p>
+            <p>💰 Lucro/Prejuízo garantido: <strong style="color: ${lucroFixo >= 0 ? '#10b981' : '#ef4444'}; font-size:16px;">R$ ${lucroFixo.toFixed(2)}</strong></p>`;
+    }
+
+    function calcularFreebet() {
+        const tipo = document.getElementById('free-tipo').value;
+        const valorDigitado = parseFloat(document.getElementById('free-stake').value);
+        const oddEntrada = parseFloat(document.getElementById('free-odd-entrada').value);
+        const oddAtual = parseFloat(document.getElementById('free-odd-atual').value);
+        const resDiv = document.getElementById('result-freebet');
+
+        if (!valorDigitado || !oddEntrada || !oddAtual || isNaN(valorDigitado) || isNaN(oddEntrada) || isNaN(oddAtual)) {
+            return alert("❌ Preencha todos os campos corretamente.");
+        }
+
+        resDiv.style.display = 'block';
+
+        if (tipo === 'back') {
+            const contraStakeLay = valorDigitado;
+            const lucroSeGanhar = valorDigitado * (oddEntrada - oddAtual);
+
+            resDiv.innerHTML = `<h3>🎯 Freebet (BACK → LAY)</h3>
+                <p>Execute um <span class="badge badge-lay">LAY</span> de: <strong>R$ ${contraStakeLay.toFixed(2)}</strong> na odd ${oddAtual.toFixed(2)}.</p>
+                <hr>
+                <p>✅ Se o evento acontecer (GREEN): <strong style="color:#10b981;">R$ ${lucroSeGanhar.toFixed(2)}</strong></p>
+                <p>❌ Se NÃO acontecer (RED): <strong>R$ 0.00</strong> (Risco zero)</p>`;
+        } else {
+            const stakeVirtualLay = valorDigitado / (oddEntrada - 1);
+            const contraStakeBack = valorDigitado / (oddAtual - 1);
+            const lucroSeNaoVencer = stakeVirtualLay;
+
+            resDiv.innerHTML = `<h3>🎯 Freebet (LAY → BACK)</h3>
+                <p>Execute um <span class="badge badge-back">BACK</span> de: <strong>R$ ${contraStakeBack.toFixed(2)}</strong> na odd ${oddAtual.toFixed(2)}.</p>
+                <hr>
+                <p>✅ Se o evento NÃO vencer: <strong style="color:#10b981;">R$ ${lucroSeNaoVencer.toFixed(2)}</strong></p>
+                <p>❌ Se o evento VENCER: <strong>R$ 0.00</strong> (Totalmente protegido)</p>`;
+        }
+    }
+
+    // Inicialização
+    atualizarLabelsZero();
+    atualizarLabelsCash();
+    atualizarLabelsFree();
+</script>
+
+</body>
+</html>
